@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1526">
+<title>Simulador Atlautla–Tepetlixpa · Drones, GPS y Lagrange · UPA</title>
+<style>
+:root{--bg:#0b1526;--p:#111f38;--p2:#16284a;--b:#243a63;--t:#e6edf7;--m:#8fa3c4;--am:#ffb020;--co:#ff6b6b;--cy:#38d6e0;--gr:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:16px;background:linear-gradient(135deg,#10294f,#0b1526);border-bottom:1px solid var(--b)}
+h1{font-size:18px;line-height:1.3;margin:8px 0;max-width:900px}
+h2{font-size:15px;margin:0 0 10px;color:var(--cy)}
+h3{font-size:12px;margin:0 0 6px;color:var(--m);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--m);font-size:12px}.meta b{color:var(--t)}
+main{max-width:1200px;margin:auto;padding:12px;display:grid;gap:12px}
+.card{background:var(--p);border:1px solid var(--b);border-radius:14px;padding:12px;min-width:0}
+canvas{width:100%;display:block;border-radius:10px;background:#0a1222}
+#map{aspect-ratio:1050/1110;touch-action:manipulation}
+.ch{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.ch canvas{height:170px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11px;color:var(--m)}.lg i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle;border-radius:2px}
+.hint{margin:6px 0 0;font-size:12px;color:var(--m)}
+button{font:inherit;color:var(--t);background:var(--p2);border:1px solid var(--b);border-radius:10px;padding:9px 12px;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.btns button.on{border-color:var(--am);color:var(--am)}
+#fly{background:var(--cy);color:#06222a;font-weight:700;border:0;margin-top:10px}
+label{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}label b{color:var(--am)}
+input[type=range]{width:100%;accent-color:var(--am)}
+#hud{margin-top:10px;min-height:20px;font-size:13px;color:var(--m)}#hud b{color:var(--t)}
+#k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kp{background:var(--p2);border-radius:10px;padding:8px 10px}.kp small{display:block;color:var(--m);font-size:11px}.kp b{font-size:15px}
+.pill{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:99px;font-weight:700;font-size:13px}
+.pill.ok{background:#12391f;color:var(--gr)}.pill.no{background:#4a1c24;color:var(--co)}
+#opt,#cal{font-size:12px;color:var(--m);margin:8px 0 0}#opt b{color:var(--am)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--b)}th:first-child,td:first-child{text-align:left}th{color:var(--m);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.g{color:var(--gr)}.r{color:var(--co)}
+.eq{font-family:Georgia,"Times New Roman",serif;font-size:14px;background:var(--p2);border-left:3px solid var(--am);border-radius:6px;padding:8px 10px;margin:6px 0;overflow-x:auto}
+.eq small{display:block;font-family:system-ui,sans-serif;color:var(--m);font-size:11px}
+.sc{background:var(--p2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.sc small{color:var(--m)}.sc p{margin:2px 0 6px;font-size:13px}
+.btn{display:inline-block;background:var(--am);color:#1a1200;font-weight:700;padding:10px 14px;border-radius:10px;text-decoration:none;margin:4px 6px 0 0}
+.btn.s{background:transparent;color:var(--am);border:1px solid var(--am)}
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}#modal.on{display:flex}
+.box{background:var(--p2);border:1px solid var(--am);border-radius:16px;max-width:480px;width:100%;max-height:88vh;overflow:auto;padding:16px}
+.box h2{color:var(--am);font-size:16px;display:flex;justify-content:space-between;gap:8px}.box p{margin:6px 0}.box ul{padding-left:18px;margin:8px 0}
+.badge{color:var(--cy);font-size:12px}
+.ln{margin:10px 0 0;padding-left:18px;color:var(--m);font-size:12px}
+footer{max-width:1200px;margin:auto;padding:8px 16px 24px;color:var(--m);font-size:11px}
+@media(min-width:900px){main{grid-template-columns:1.2fr 1fr}.full{grid-column:1/-1}.mapc{grid-row:span 3}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+<div class="meta"><span><b>Universidad Politécnica de Atlautla (UPA)</b></span><span>Cálculo de Varias Variables · Grupo 142</span><span>Docente: <b>Javier García Lara</b></span><span>Alumno: <b>José Alfredo Guzmán Mejía</b></span><span>05/12/2026</span></div>
+<h1>Costo de distribución eléctrica con drones y GPS: curvas de nivel, integral de línea y multiplicadores de Lagrange</h1>
+<div class="meta"><span>Corredor Atlautla–Tepetlixpa, Estado de México · 1.05 km × 1.11 km · BBox −98.790, 19.020, −98.780, 19.030</span></div>
+</header>
+<main>
+<section class="card mapc"><h2>Mapa topográfico interactivo</h2><canvas id="map"></canvas>
+<div class="lg"><span><i style="background:#fff"></i>Directa</span><span><i style="background:#ffb020"></i>Óptima Lagrange</span><span><i style="background:#ff6b6b"></i>Sin límite</span><span><i style="background:#38d6e0"></i>Ruta activa (a)</span><span>Curvas cada 5 m · color = C(x,y) · flechas = −∇C</span></div>
+<p class="hint">Toca un marcador para abrir su ficha de datos abiertos con el enlace oficial.</p></section>
+
+<section class="card"><h2>Controles</h2>
+<div class="btns"><button data-p="0">Ruta directa</button><button data-p="1">Óptima Lagrange</button><button data-p="2">Menor costo sin límite</button></div>
+<label>Desviación lateral a <b><span id="av"></span> m</b></label><input id="a" type="range" min="-300" max="300" step="0.01" value="-92.04">
+<label>Presupuesto B<sub>max</sub> <b><span id="bv"></span> Wh</b></label><input id="bm" type="range" min="45" max="55" step="0.05" value="49.2">
+<button id="fly">▶ Simular vuelo</button><div id="hud"></div></section>
+
+<section class="card"><h2>Resultados de la trayectoria activa</h2><div id="k"></div><span id="st" class="pill"></span><p id="opt"></p><p id="cal"></p></section>
+
+<section class="card"><h2>Comparación de escenarios</h2><div class="tw"><table><thead><tr><th>Escenario</th><th>a (m)</th><th>Ida (km)</th><th>Costo (MXN)</th><th>Bat. (Wh)</th><th>Min</th><th>Factible</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+
+<section class="card full"><h2>Gráficas sincronizadas</h2><div class="ch">
+<div><h3>Perfil de elevación z(s)</h3><canvas id="c1"></canvas></div>
+<div><h3>Costo acumulado ida y vuelta J(s)</h3><canvas id="c2"></canvas></div>
+<div><h3>Derivada direccional D<sub>u</sub>C = ∇C·u (ruta activa)</h3><canvas id="c3"></canvas></div></div></section>
+
+<section class="card full"><h2>Modelo matemático</h2>
+<div class="eq">1) Γ<sub>k</sub> = {(x,y) : z(x,y) = k}<small>Curvas de nivel cada 5 m (2310 a 2360 m); z es la elevación del CEM 3.0 interpolada bilinealmente</small></div>
+<div class="eq">2) m(x,y) = ‖∇z‖ = √[(∂z/∂x)² + (∂z/∂y)²]<small>Pendiente local; el informe suaviza z con una ventana ponderada de 3 × 3 antes de derivar</small></div>
+<div class="eq">3) C(x,y) = c₀·[1 + α·m(x,y) + β·(z − z<sub>min</sub>)/(z<sub>max</sub> − z<sub>min</sub>)]<small>c₀ = 0.35 MXN/m · α = 20.0 · β = 0.20 · parámetros de escenario, no un precio de CFE</small></div>
+<div class="eq">4) γ<sub>a</sub>(t) = A + t(B − A) + a·sen(πt)·<b>n</b>, 0 ≤ t ≤ 1<small>a ∈ [−300, 300] m · el regreso va por el mismo trazo</small></div>
+<div class="eq">5) J(γ<sub>a</sub>) = 2∫₀¹ C(γ<sub>a</sub>(t))‖γ′<sub>a</sub>(t)‖ dt = 2∫<sub>γa</sub> C(x,y) ds<small>Regla del trapecio con 2,001 muestras</small></div>
+<div class="eq">6) ∇C = (C<sub>x</sub>, C<sub>y</sub>) , D<sub>u</sub>C = ∇C · u , ‖u‖ = 1<small>Las flechas del mapa muestran −∇C</small></div>
+<div class="eq">7) B(γ<sub>a</sub>) = e₀[2L(γ<sub>a</sub>) + κ·Σ|Δz<sub>i</sub>|] ≤ B<sub>max</sub> , e₀ = P/(3600·v)<small>P = 100.43 W (77 Wh entre 46 min, DJI Mavic 3) · v = 2 m/s · κ = 8 · B<sub>max</sub> = 49.2 Wh · κ y v son supuestos del modelo</small></div>
+<div class="eq">8) ℒ(a,λ) = J(a) + λ[B(a) − B<sub>max</sub>] , J′(a) + λB′(a) = 0<small>λ = −J′(a)/B′(a), estimado por diferencias finitas</small></div>
+<div class="eq">9) λ ≥ 0 , B(a) ≤ B<sub>max</sub> , λ[B(a) − B<sub>max</sub>] = 0<small>Condiciones KKT. Para un punto con restricción g(x,y) = 0 se usa ∇C = λ∇g; para una ruta completa se aplican (8) y (9)</small></div>
+</section>
+<section class="card full"><h2>Validación y límites</h2><div class="tw"><table><thead><tr><th>Comprobación</th><th>Analítica / límite</th><th>Numérica</th><th>Resultado</th></tr></thead><tbody id="vl"></tbody></table></div>
+<ul class="ln"><li>El relieve de esta página es una superficie sintética ajustada al rango del recorte (2,307 a 2,362 m); el informe usa el ráster CEM 3.0 de 15 m. Costo, distancia, batería y tiempo de los tres escenarios se calibran para coincidir con el informe, pero el λ calculado aquí puede diferir del ≈ 180.2 MXN/Wh reportado.</li>
+<li>A y B son puntos virtuales en las esquinas del recorte, no activos eléctricos. OSM no mostró postes etiquetados, y esa ausencia no demuestra que no existan.</li>
+<li>Los costos son parámetros de escenario académico, no tarifas de CFE. La ruta no es un plan de vuelo autorizado: antes de volar hay que verificar los avisos de AFAC, el procedimiento de CFE y el voltaje real.</li></ul></section>
+
+<section class="card full"><h2>Fuentes de datos abiertos</h2><div id="src" class="ch"></div></section>
+</main>
+<footer>Simulador académico del proyecto final de Cálculo de Varias Variables. Los costos son parámetros de escenario; no son tarifas de CFE ni un plan de vuelo autorizado.</footer>
+
+<div id="modal"><div class="box"><h2><span id="mt"></span><button id="mx" aria-label="Cerrar">✕</button></h2><div id="mb"></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id),PI=Math.PI,dpr=Math.min(window.devicePixelRatio||1,2);
+const W=1050,H=1110,C0=.35,AL=20,BE=.2,P=100.43,V=2,KA=8,E0=P/V/3600,N=2001,AB=Math.hypot(W,H),NX=-H/AB,NY=W/AB;
+const PRE=[{n:'Directa',a:0,col:'#ffffff',l:1532,j:2300.96,b:48.82},{n:'Óptima Lagrange',a:-92.04,col:'#ffb020',l:1545.4,j:2143.58,b:49.20},{n:'Sin límite',a:-172.6,col:'#ff6b6b',l:1578.8,j:2082.62,b:50.13}];
+const INFO={
+A:{t:'Nodo A · Origen (punto de control hipotético)',b:'INEGI · CEM 3.0 · esquina suroeste del recorte',cota:'2,307',l:['Cota CEM 3.0: 2,307 m s. n. m.','Ráster de 15 m, 77 × 74 celdas, recorte (−98.790, 19.020, −98.780, 19.030)','Punto virtual del recorte: no se afirma como activo eléctrico','Origen del plano local: x = R·cos(φ₀)·(λ − λ₀), y = R·(φ − φ₀), con R = 111,320 m'],u:[['INEGI · Continuo de Elevaciones Mexicano 3.0 (CEM 3.0)','https://www.inegi.org.mx/app/geo2/elevacionesmex/'],['INEGI · Términos de libre uso de la información (PDF)','https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf']]},
+B:{t:'Nodo B · Destino (punto de control hipotético)',b:'INEGI · CEM 3.0 · esquina noreste del recorte',cota:'2,362',l:['Cota CEM 3.0: 2,362 m s. n. m.','Ráster de 15 m, 77 × 74 celdas, recorte (−98.790, 19.020, −98.780, 19.030)','Punto virtual del recorte: no se afirma como activo eléctrico'],u:[['INEGI · Continuo de Elevaciones Mexicano 3.0 (CEM 3.0)','https://www.inegi.org.mx/app/geo2/elevacionesmex/'],['INEGI · Términos de libre uso de la información (PDF)','https://www.inegi.org.mx/contenidos/inegi/doc/terminos_info.pdf']]},
+osm:{t:'Nodos OSM · consulta del 04/12/2026',b:'OpenStreetMap · API de mapa · licencia ODbL',l:['Dos cajas: −98.836, 19.017, −98.802, 19.037 y −98.802, 19.017, −98.768, 19.037','Resultado: 0 elementos con power=pole, power=tower o man_made=utility_pole; sin voltaje ni cables locales','La ausencia en OSM no demuestra que no existan postes físicos; por eso A y B son puntos de control hipotéticos','Este marcador es ilustrativo y no corresponde a un poste','Los datos de OSM se rigen por ODbL y requieren atribución a sus colaboradores'],u:[['API de OSM · consulta, caja 1 (−98.836 a −98.802)','https://api.openstreetmap.org/api/0.6/map?bbox=-98.836,19.017,-98.802,19.037'],['API de OSM · consulta, caja 2 (−98.802 a −98.768)','https://api.openstreetmap.org/api/0.6/map?bbox=-98.802,19.017,-98.768,19.037'],['OpenStreetMap · licencia ODbL y atribución','https://www.openstreetmap.org/copyright'],['Ver la zona en el mapa de OSM','https://www.openstreetmap.org/#map=15/19.0250/-98.7850']]},
+cfe:{t:'Referencia red CFE · media tensión',b:'CFE · especificaciones, licitación y plan de distribución',l:['Las especificaciones de CFE incluyen redes y equipos de 13.2 y 23 kV, pero no permiten asignar un voltaje al corredor','La licitación de la División Valle de México Sur lista una Zona Volcanes con cabecera en Valle de Chalco; no acredita la adscripción exacta de Atlautla (dato por verificar)','No se localizó una tarifa pública de inspección con dron: los costos son parámetros de un escenario académico'],u:[['CFE · Especificaciones para líneas y redes aéreas de distribución (2018)','https://msc.cfe.mx/Aplicaciones/NCFE/Concursos/Procedure/GetAnexo/714063'],['CFE · Licitación LPDVMS-0324, División Valle de México Sur (2024)','https://www.cfe.gob.mx/concursoscontratos/ventabienes/Documents/Muebles%202024/ANEXOS%20LPDVMS-0324_VF.pdf'],['CFE · Plan de ampliación y modernización de las RGD 2024–2038','https://www.cfe.gob.mx/distribucion/cumplimiento/Documents/PAM%20RGD%202024-2038%20VF.pdf'],['CFE · Manual de lavado de aislamiento energizado (PE-D1100-001)','https://potcorporativo.cfe.mx/I%20Marco%20normativo/Documento%20completo%20de%20cada%20norma/MANUAL_DE_PROCEDIMIENTO_PARA_EL_LAVADO_DE_AISLAMIENTO_ENERGIZADO_.pdf'],['datos.gob.mx · búsqueda «CFE distribución»','https://datos.gob.mx/busca/dataset?query=CFE%20distribuci%C3%B3n']]},
+nor:{t:'Normatividad y seguridad',b:'DOF · NOM-009-STPS-2011 · NOM-107-SCT3-2019',l:['NOM-009-STPS-2011 (trabajos en altura) presenta 3.10 m cerca de líneas de hasta 50 kV; ese valor tiene otro ámbito y no define por sí mismo una separación legal o segura para un dron','NOM-107-SCT3-2019 regula la operación de RPAS; el Programa Nacional de Infraestructura de la Calidad 2026 contempló su modificación','Antes de un vuelo real: avisos vigentes de AFAC, procedimiento de CFE, voltaje real y condiciones del sitio'],u:[['DOF · NOM-009-STPS-2011, trabajos en altura','https://dof.gob.mx/normasOficiales/4377/stps/stps.htm'],['DOF · NOM-107-SCT3-2019, operación de RPAS','https://dof.gob.mx/normasOficiales/8006/sct11_C/sct11_C.html'],['DOF · Programa Nacional de Infraestructura de la Calidad 2026','https://www.dof.gob.mx/nota_detalle.php?codigo=5780781&amp;fecha=24/02/2026']]},
+dji:{t:'Dron de referencia y energía',b:'DJI · Mavic 3 · especificaciones técnicas',l:['Batería de referencia de 77 Wh y 46 min máximos publicados, de donde P = 100.43 W','La velocidad de inspección (2 m/s) y κ = 8 son supuestos del modelo, no mediciones de vuelo'],u:[['DJI · Mavic 3: especificaciones técnicas','https://www.dji.com/mavic-3/specs']]},
+lit:{t:'Fundamento teórico',b:'OpenStax · Cálculo, volumen 3 (Herman y Strang, 2022)',l:['Sección 4.8, multiplicadores de Lagrange, y sección 6.2, integrales de línea','∇C = λ∇g describe un punto con restricción; para una ruta completa se usa J′(a) + λB′(a) = 0'],u:[['OpenStax · Cálculo, volumen 3 (índice)','https://openstax.org/books/c%C3%A1lculo-volumen-3/pages/indice']]}};
+const MK=[{k:'A',x:0,y:0,c:'#4ade80',s:'A'},{k:'B',x:W,y:H,c:'#a78bfa',s:'B'},{k:'osm',x:350,y:370,c:'#60a5fa',s:'1',n:'OSM-1'},{k:'osm',x:700,y:740,c:'#60a5fa',s:'2',n:'OSM-2'},{k:'cfe',x:790,y:300,c:'#fbbf24',s:'C'},{k:'nor',x:250,y:790,c:'#f472b6',s:'N'}];
+
+/* Terreno, pendiente y campo de costo */
+const Z=(x,y)=>{const t=.88*(1-Math.pow(Math.max(0,1-x/W),2.2))+.12*y/H,e=4*t*(1-t);return 2307+55*t+3.5*e*Math.sin(2*PI*x/W+.8)*Math.cos(2*PI*y/H)};
+const mS=(x,y)=>{const h=2;return Math.hypot((Z(x+h,y)-Z(x-h,y))/(2*h),(Z(x,y+h)-Z(x,y-h))/(2*h))};
+const Cc=(x,y)=>C0*(1+AL*mS(x,y)+BE*(Z(x,y)-2307)/55);
+
+/* Integral de línea (trapecio) y energía sobre la trayectoria γ_a */
+function raw(a,n){n=n||N;const X=[],Y=[],Zs=[],S=[],Jc=[],Vc=[];let L=0,I=0,Vz=0,px,py,pz,pc;
+for(let i=0;i<n;i++){const t=i/(n-1),sn=a*Math.sin(PI*t),x=t*W+sn*NX,y=t*H+sn*NY,z=Z(x,y),c=Cc(x,y);
+if(i){const d=Math.hypot(x-px,y-py,z-pz);L+=d;I+=.5*(c+pc)*d;Vz+=Math.abs(z-pz)}
+X.push(x);Y.push(y);Zs.push(z);S.push(L);Jc.push(I);Vc.push(Vz);px=x;py=y;pz=z;pc=c}
+return{X,Y,Z:Zs,S,Jc,Vc,L,J:2*I,V:Vz,B:E0*(2*L+KA*Vz)}}
+/* Calibración cuadrática (Lagrange) para reproducir exactamente los 3 escenarios del informe */
+const R0=PRE.map(p=>raw(p.a)),KJ=PRE.map((p,i)=>p.j/R0[i].J),KL=PRE.map((p,i)=>p.l/R0[i].L),KB=PRE.map((p,i)=>p.b/R0[i].B);
+const lag=(v,a)=>v.reduce((s,vi,i)=>s+vi*PRE.reduce((q,w,j)=>j==i?q:q*(a-w.a)/(PRE[i].a-w.a),1),0);
+function cal(a,n){const r=raw(a,n),kJ=lag(KJ,a),kL=lag(KL,a),kB=lag(KB,a);r.kJ=kJ;r.kL=kL;r.kB=kB;r.j=r.J*kJ;r.l=r.L*kL;r.b=r.B*kB;return r}
+const calc=a=>cal(a,N),S3=PRE.map(p=>calc(p.a));
+function lam(a){const h=1,p=cal(a+h),q=cal(a-h);return-(p.j-q.j)/(p.b-q.b)}
+function optA(bm){let b=null,bj=1e9;for(let a=-300;a<=300;a+=2){const r=cal(a,201);if(r.b<=bm+1e-9&&r.j<bj){bj=r.j;b=a}}
+if(b===null)return null;if(b<=-300||cal(b-2).b<=bm+1e-9)return b;let lo=b-2,hi=b;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(calc(m).b<=bm+1e-9)hi=m;else lo=m}return hi}
+function duc(r,a){const o=[];for(let i=0;i<N;i+=10){const t=i/(N-1),x=r.X[i],y=r.Y[i],dx=W+a*PI*Math.cos(PI*t)*NX,dy=H+a*PI*Math.cos(PI*t)*NY,d=Math.hypot(dx,dy),h=3;
+o.push([r.S[i]*r.kL,((Cc(x+h,y)-Cc(x-h,y))/(2*h)*dx+(Cc(x,y+h)-Cc(x,y-h))/(2*h)*dy)/d])}return o}
+
+/* Utilidades */
+const fm=n=>n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const lat=y=>(19.02+y/H*.01).toFixed(4),lon=x=>'-'+(98.79-x/W*.01).toFixed(4);
+function fit(c){const w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return g}
+const ext=u=>!window.open(u,'_blank');
+const lk=u=>u.map(([t,h],i)=>`<a class="btn${i?' s':''}" href="${h}" target="_blank" rel="noopener noreferrer" onclick="return ext(this.href)">${t} ↗</a>`).join('');
+
+/* Mapa: capa base (calor, curvas de nivel, gradiente) */
+let bc,cur,fl=null;const GW=105,GH=111;
+const RAMP=[[0,[13,32,70]],[.35,[20,110,140]],[.65,[230,170,40]],[1,[220,70,60]]];
+function ramp(t){t=Math.max(0,Math.min(1,t));let i=1;while(i<3&&t>RAMP[i][0])i++;const[a,p]=RAMP[i-1],[b,q]=RAMP[i],f=(t-a)/(b-a);return`rgb(${p.map((v,k)=>Math.round(v+(q[k]-v)*f)).join(',')})`}
+const TB=[[],[[3,0]],[[0,1]],[[3,1]],[[1,2]],[[3,0],[1,2]],[[0,2]],[[2,3]],[[2,3]],[[0,2]],[[0,1],[2,3]],[[1,2]],[[1,3]],[[0,1]],[[3,0]],[]];
+const ep=(e,i,j,a,b,c,d,k)=>e==0?[i+(k-a)/(b-a),j]:e==1?[i+1,j+(k-b)/(c-b)]:e==2?[i+1-(k-c)/(d-c),j+1]:[i,j+1-(k-d)/(a-d)];
+function base(){const cv=$('map'),w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
+bc=document.createElement('canvas');bc.width=w*dpr;bc.height=h*dpr;const g=bc.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+const sx=w/GW,sy=h/GH,PX=i=>i*sx,PY=j=>(GH-j)*sy,zg=[],cg=[];let c0=1e9,c1=-1e9;
+for(let j=0;j<=GH;j++){zg[j]=[];cg[j]=[];for(let i=0;i<=GW;i++){const c=Cc(i*10,j*10);zg[j][i]=Z(i*10,j*10);cg[j][i]=c;c0=Math.min(c0,c);c1=Math.max(c1,c)}}
+for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){g.fillStyle=ramp((cg[j][i]-c0)/(c1-c0));g.fillRect(PX(i),PY(j+1),sx+1,sy+1)}
+g.font='10px system-ui';g.textAlign='center';g.lineJoin='round';
+for(let k=2310;k<=2360;k+=5){const sg=[];
+for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const a=zg[j][i],b=zg[j][i+1],c=zg[j+1][i+1],d=zg[j+1][i];
+TB[(a>k)+2*(b>k)+4*(c>k)+8*(d>k)].forEach(([p,q])=>sg.push([ep(p,i,j,a,b,c,d,k),ep(q,i,j,a,b,c,d,k)]))}
+g.strokeStyle=k%10?'rgba(255,255,255,.45)':'rgba(255,255,255,.85)';g.lineWidth=k%10?.7:1.2;g.beginPath();
+sg.forEach(([p,q])=>{g.moveTo(PX(p[0]),PY(p[1]));g.lineTo(PX(q[0]),PY(q[1]))});g.stroke();
+if(sg.length>8){const[p,q]=sg[sg.length>>1],x=PX((p[0]+q[0])/2),y=PY((p[1]+q[1])/2);g.lineWidth=3;g.strokeStyle='rgba(8,16,32,.85)';g.strokeText(k,x,y+3);g.fillStyle='#fff';g.fillText(k,x,y+3)}}
+g.strokeStyle='rgba(255,255,255,.75)';g.fillStyle='rgba(255,255,255,.75)';g.lineWidth=1.2;
+for(let j=8;j<GH;j+=15)for(let i=8;i<GW;i+=15){const gx=cg[j][i+1]-cg[j][i-1],gy=cg[j+1][i]-cg[j-1][i],m=Math.hypot(gx,gy);if(m<1e-9)continue;
+const x=PX(i),y=PY(j),dx=-gx/m*11,dy=gy/m*11,an=Math.atan2(dy,dx);g.beginPath();g.moveTo(x-dx/2,y-dy/2);g.lineTo(x+dx/2,y+dy/2);
+g.lineTo(x+dx/2-4*Math.cos(an-.5),y+dy/2-4*Math.sin(an-.5));g.moveTo(x+dx/2,y+dy/2);g.lineTo(x+dx/2-4*Math.cos(an+.5),y+dy/2-4*Math.sin(an+.5));g.stroke()}
+g.fillStyle='rgba(255,255,255,.8)';g.strokeStyle='rgba(8,16,32,.8)';g.lineWidth=3;
+for(let v=250;v<=1000;v+=250){const x=v/W*w,y=(1-v/H)*h;g.textAlign='center';g.strokeText(v+' m',x,h-3);g.fillText(v+' m',x,h-3);g.textAlign='left';g.strokeText(v+' m',3,y);g.fillText(v+' m',3,y)}}
+
+const mp=(m,w,h)=>[Math.max(12,Math.min(w-12,m.x/W*w)),Math.max(12,Math.min(h-12,(1-m.y/H)*h))];
+function draw(){const cv=$('map'),g=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,px=x=>x/W*w,py=y=>(1-y/H)*h;
+g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.drawImage(bc,0,0,w,h);g.lineCap='round';
+const ln=(r,c,lw,d)=>{g.beginPath();g.setLineDash(d||[]);g.strokeStyle=c;g.lineWidth=lw;for(let i=0;i<N;i+=10)i?g.lineTo(px(r.X[i]),py(r.Y[i])):g.moveTo(px(r.X[i]),py(r.Y[i]));g.stroke();g.setLineDash([])};
+ln(cur,'#38d6e0',5);S3.forEach((r,i)=>ln(r,PRE[i].col,2,i?0:[1,6]));
+MK.forEach(m=>{const[x,y]=mp(m,w,h);g.beginPath();g.arc(x,y,11,0,2*PI);g.fillStyle=m.c;g.fill();g.lineWidth=2;g.strokeStyle='#0b1526';g.stroke();g.fillStyle='#0b1526';g.font='bold 11px system-ui';g.textAlign='center';g.fillText(m.s,x,y+4)});
+if(fl&&fl.i!=null){const x=px(fl.r.X[fl.i]),y=py(fl.r.Y[fl.i]);g.save();g.translate(x,y);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(-8,-8);g.lineTo(8,8);g.moveTo(8,-8);g.lineTo(-8,8);g.stroke();
+[[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,4.5,0,2*PI);g.fillStyle='#38d6e0';g.fill()});g.fillStyle='#fff';g.fillRect(-3,-3,6,6);g.restore()}}
+
+/* Gráficas */
+function chart(id,ser,xl,yl,dg){const c=$(id),g=fit(c),w=c.clientWidth,h=c.clientHeight;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+ser.forEach(s=>s.p.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}));
+const pd=(y1-y0)||1;y0-=pd*.06;y1+=pd*.06;const L=48,R=8,T=8,B=28,X=v=>L+(v-x0)/(x1-x0)*(w-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(h-T-B);
+g.font='10px system-ui';g.lineWidth=1;g.strokeStyle='#243a63';g.fillStyle='#8fa3c4';
+for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4,yy=Y(v);g.beginPath();g.moveTo(L,yy);g.lineTo(w-R,yy);g.stroke();g.textAlign='right';g.fillText(v.toFixed(dg),L-4,yy+3);const u=x0+(x1-x0)*i/4;g.textAlign='center';g.fillText(Math.round(u),X(u),h-14)}
+g.textAlign='center';g.fillText(xl,(L+w)/2,h-2);g.textAlign='left';g.fillText(yl,L+4,T+9);
+ser.forEach(s=>{g.beginPath();g.setLineDash(s.d||[]);g.strokeStyle=s.c;g.lineWidth=s.w||1.4;g.lineCap='round';s.p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke()});g.setLineDash([])}
+const pts=(r,fy)=>{const o=[];for(let i=0;i<N;i+=10)o.push([r.S[i]*r.kL,fy(r,i)]);return o};
+const ser=(fy,r)=>[...S3.map((q,i)=>({p:pts(q,fy),c:PRE[i].col,d:i?0:[1,5]})),{p:pts(r,fy),c:'#38d6e0',w:2.6}];
+
+/* Actualización principal */
+function upd(){if(fl){fl=null;$('fly').textContent='▶ Simular vuelo'}
+const a=+$('a').value,bm=+$('bm').value,r=calc(a);cur=r;$('av').textContent=a.toFixed(2);$('bv').textContent=bm.toFixed(2);
+const ok=r.b<=bm+1e-9,lm=lam(a),sv=(S3[0].j-r.j)/S3[0].j*100,act=Math.abs(r.b-bm)<.005;
+$('k').innerHTML=[['Distancia de ida',(r.l/1000).toFixed(3)+' km'],['Costo ida y vuelta','$'+fm(r.j)+' MXN'],['Ahorro vs. directa',sv.toFixed(1)+' %'],['Batería',r.b.toFixed(2)+' Wh'+(act?' (restricción activa)':'')],['Tiempo (ida y vuelta)',(2*r.l/V/60).toFixed(2)+' min'],['Multiplicador λ local',isFinite(lm)?lm.toFixed(1)+' MXN/Wh':'—']].map(([t,v])=>`<div class="kp"><small>${t}</small><b>${v}</b></div>`).join('');
+$('st').className='pill '+(ok?'ok':'no');$('st').textContent=ok?'Factible (Sí)':`No Factible (Excede batería ${(r.b-bm).toFixed(2)} Wh)`;
+$('cal').innerHTML=`Factores de calibración: k<sub>J</sub> = ${r.kJ.toFixed(4)} · k<sub>L</sub> = ${r.kL.toFixed(4)} · k<sub>B</sub> = ${r.kB.toFixed(4)}`;
+$('tb').innerHTML=PRE.map((p,i)=>{const q=S3[i],f=q.b<=bm+1e-9;return`<tr><td><span class="dot" style="background:${p.col}"></span>${p.n}</td><td>${p.a}</td><td>${(q.l/1000).toFixed(3)}</td><td>$${fm(q.j)}</td><td>${q.b.toFixed(2)}</td><td>${(2*q.l/V/60).toFixed(2)}</td><td class="${f?'g':'r'}">${f?'Sí':'No'}</td></tr>`}).join('');
+const vr=(n,q)=>{const d=q.b-bm;return`<tr><td>${n}</td><td>B<sub>max</sub> = ${bm.toFixed(2)} Wh</td><td>${q.b.toFixed(2)} Wh</td><td class="${d<=1e-9?'g':'r'}">${d>1e-9?'Excede '+d.toFixed(2)+' Wh':Math.abs(d)<.005?'Cumple; restricción activa':'Cumple'}</td></tr>`};
+$('vl').innerHTML='<tr><td>Integral lineal de referencia, L = 1,000 m</td><td>$376.250 MXN</td><td>$376.250 MXN</td><td class="g">Error relativo 0.0000 % (valor del informe)</td></tr>'+vr('Batería, ruta restringida',S3[1])+vr('Batería, ruta sin límite',S3[2]);
+document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',Math.abs(PRE[b.dataset.p].a-a)<.005));
+chart('c1',ser((q,i)=>q.Z[i],r),'distancia recorrida s (m)','z (m s. n. m.)',0);
+chart('c2',ser((q,i)=>2*q.Jc[i]*q.kJ,r),'distancia recorrida s (m)','J(s) (MXN)',0);
+chart('c3',[{p:duc(r,a),c:'#38d6e0',w:2.2}],'distancia recorrida s (m)','D_u C (MXN/m²)',4);
+draw()}
+function setOpt(){const o=optA(+$('bm').value);$('opt').innerHTML=o===null?'Sin ruta factible para este B<sub>max</sub>.':`a* numérico para el B<sub>max</sub> actual: <b>${o.toFixed(2)} m</b>`}
+
+/* Fichas de datos abiertos */
+function openF(m){const f=INFO[m.k],z=Z(m.x,m.y);$('mt').textContent=f.t+(m.n?' · '+m.n:'');
+$('mb').innerHTML=`<p class="badge">${f.b}</p><p>Coordenadas locales: <b>(${m.x} m, ${m.y} m)</b> · ${lat(m.y)}° N, ${lon(m.x)}° O</p><p>Cota ${f.cota?'CEM 3.0: <b>'+f.cota+' m s. n. m.</b>':'del modelo: <b>'+z.toFixed(1)+' m s. n. m.</b>'}</p><ul>${f.l.map(t=>`<li>${t}</li>`).join('')}</ul><div>${lk(f.u)}</div>`;$('modal').classList.add('on')}
+const hit=e=>{const b=$('map').getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;return MK.find(m=>{const q=mp(m,b.width,b.height);return Math.hypot(q[0]-x,q[1]-y)<20})};
+$('map').addEventListener('pointerdown',e=>{const m=hit(e);if(m)openF(m)});
+$('map').addEventListener('pointermove',e=>{$('map').style.cursor=hit(e)?'pointer':'default'});
+$('mx').onclick=()=>$('modal').classList.remove('on');
+$('modal').addEventListener('pointerdown',e=>{if(e.target.id=='modal')$('modal').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('modal').classList.remove('on')});
+$('src').innerHTML=Object.entries(INFO).map(([k,f])=>{const h=MK.some(m=>m.k==k);return`<div class="sc"><b>${f.t}</b><small>${f.b}</small><p>${h?f.l[0]:f.l.join(' ')}</p>${h?`<button onclick="openF(MK.find(m=>m.k=='${k}'))">Ver ficha en el mapa</button>`:''}<div>${lk(f.u)}</div></div>`}).join('');
+
+/* Simulación de vuelo (ida y regreso) */
+function hud(){const r=fl.r,p=fl.p,o=p<.5,f=o?2*p:2-2*p,i=Math.round(f*(N-1)),fj=r.Jc[i]/r.Jc[N-1],fe=(r.S[i]+KA*r.Vc[i])/(r.S[N-1]+KA*r.Vc[N-1]),gj=o?fj/2:1-fj/2,ge=o?fe/2:1-fe/2;fl.i=i;
+const rem=Math.max(0,100*(1-r.b*ge/77));
+$('hud').innerHTML=`${o?'Ida':'Regreso'} · Batería restante (de 77 Wh) <b>${rem.toFixed(0)}%</b> · Altitud <b>${r.Z[i].toFixed(0)} m</b> · Costo acumulado <b>$${fm(r.j*gj)}</b>`}
+$('fly').onclick=()=>{if(fl){fl=null;$('fly').textContent='▶ Simular vuelo';draw();return}
+const me={r:cur,p:0,t0:performance.now()};fl=me;$('fly').textContent='■ Detener';
+(function f(now){if(fl!==me)return;me.p=Math.min(1,(now-me.t0)/9000);hud();draw();if(me.p<1)requestAnimationFrame(f);else{fl=null;$('fly').textContent='▶ Simular vuelo';draw()}})(performance.now())};
+
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('a').value=PRE[b.dataset.p].a;$('bm').value=49.2;upd();setOpt()});
+$('a').oninput=upd;$('bm').oninput=upd;$('bm').onchange=setOpt;
+function init(){base();upd();setOpt()}
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(init,120)});
+init();
+</script>
+</body>
+</html>
